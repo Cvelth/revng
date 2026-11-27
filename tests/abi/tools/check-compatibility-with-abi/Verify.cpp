@@ -342,8 +342,10 @@ VH::LeftToVerify VH::verifyAnArgument(const runtime_test::State &State,
       }
     }
 
-    auto &BiggestScalarType = ABI.getWidestIntegerType();
-    if (BiggestScalarType.alignedAt() != ABI.getPointerSize()) {
+    uint64_t WidestAlignment = ABI.getPointerSize();
+    for (const auto &Type : ABI.ScalarTypes())
+      WidestAlignment = std::max(WidestAlignment, Type.alignedAt());
+    if (WidestAlignment != ABI.getPointerSize()) {
       // If the ABI supports unusual alignment, try to account for it,
       // by dropping an conflicting part of the stack data.
       if (Remaining.Stack.size() < ABI.getPointerSize())
